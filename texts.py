@@ -10,6 +10,8 @@ import re
 import requests
 from bs4 import BeautifulSoup
 
+import mead
+
 SOURCES = [
     {
         "name": "Gospel of Thomas",
@@ -34,6 +36,24 @@ SOURCES = [
         "codex": "NHC I,2",
         "url": "https://www.gospels.net/james",
         "kind": "pages",
+    },
+    {
+        "name": "Gospel of Mary",
+        "codex": "BG 8502,1",
+        "url": "https://www.gospels.net/mary",
+        "kind": "pages",
+    },
+    {
+        "name": "Gospel of Judas",
+        "codex": "Codex Tchacos 3",
+        "url": "https://www.gospels.net/judas",
+        "kind": "pages",
+    },
+    {
+        "name": "Pistis Sophia",
+        "codex": "Askew Codex",
+        "url": mead.INDEX,
+        "kind": "mead",
     },
 ]
 
@@ -173,6 +193,8 @@ def parse_pages(html, src):
 
 
 def fetch_one(src):
+    if src["kind"] == "mead":
+        return mead.load()
     r = requests.get(src["url"], headers=UA,
                      timeout=30)
     r.raise_for_status()
