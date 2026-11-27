@@ -1,8 +1,7 @@
 # Seek Until You Find
 
-A sister app to the
-[Narrow Road Oracle](https://narrow.streamlit.app),
-built on the Nag Hammadi texts.
+An oracle built on the Nag Hammadi texts
+and related Gnostic writings.
 
 > Theme: Gospel of Thomas, Sayings 2 and 94,
 > on seeking until you find, and knocking.
@@ -35,6 +34,16 @@ Source: <https://www.gospels.net>
 | Gospel of Philip | NHC II,3 | Codex page |
 | Gospel of Truth | NHC I,3 | Codex page |
 | Secret Book of James | NHC I,2 | Codex page |
+| Gospel of Mary | BG 8502,1 | Codex page |
+| Gospel of Judas | Codex Tchacos 3 | Codex page |
+
+**Pistis Sophia** (Askew Codex), tr. G. R. S.
+Mead, 1921. Public domain in the US.
+Source: <https://sacred-texts.com/chr/ps/>.
+References give the chapter number.
+
+Mary, Judas and Pistis Sophia are not from
+Nag Hammadi. They are related Gnostic texts.
 
 Coptic links point to Coptic Scriptorium
 (Gospel of Thomas, CC-BY 4.0).
@@ -46,6 +55,8 @@ Coptic links point to Coptic Scriptorium
 - `search.py` – TF-IDF search
 - `oracle.py` – the API call and quote check
 - `helpers.py` – save file and Go deeper
+- `common.py` – shared page-reading tools
+- `mead.py` – loads Pistis Sophia
 
 ## Setup
 
@@ -56,18 +67,12 @@ Secrets** and add:
 ANTHROPIC_API_KEY = "your-key"
 ```
 
-Optional, to change the model:
-
-```toml
-ANTHROPIC_MODEL = "claude-sonnet-5-5"
-```
-
 The key is never stored in the code.
 
 ## Library snapshot (optional)
 
 The app reads the texts from gospels.net and
-keeps them for a week. To freeze a copy, tap
+sacred-texts.com and keeps them for a week.
+To freeze a copy, tap
 **Download library (JSON)** in the sidebar and
 upload it to the repo as `data/library.json`.
-The app then uses that file instead.
