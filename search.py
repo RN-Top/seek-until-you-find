@@ -8,6 +8,7 @@ from sklearn.feature_extraction.text import (
 from sklearn.metrics.pairwise import linear_kernel
 
 ENDINGS = ("ing", "ed", "es", "s")
+MIN_WORDS = 8
 
 
 def stem(w):
@@ -26,6 +27,11 @@ def words(text):
 
 
 def build(texts):
+    """Tiny passages (like a book's closing
+    title) are left blank so search skips
+    them."""
+    texts = [t if len(t.split()) >= MIN_WORDS
+             else "" for t in texts]
     vec = TfidfVectorizer(
         tokenizer=words,
         lowercase=False,
