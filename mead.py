@@ -4,7 +4,10 @@ Literal translation from the Coptic, public
 domain. Plain text from Project Gutenberg
 (eBook #76266). File kept as mead.py so
 texts.py does not need to change.
+Upload pg76266.txt to the repo so the app
+does not have to download it.
 """
+import os
 import re
 
 import requests
@@ -12,6 +15,7 @@ import requests
 from common import UA, clean
 
 NAME = "Pistis Sophia"
+LOCAL = "pg76266.txt"
 INDEX = "https://www.gutenberg.org/ebooks/76266"
 URLS = [
     "https://www.gutenberg.org/cache/epub/"
@@ -28,6 +32,10 @@ ENDS = ("INDEX OF PSALMS", "GENERAL INDEX",
 
 
 def get_text():
+    """Use the copy in the repo if it is there."""
+    if os.path.exists(LOCAL):
+        with open(LOCAL, encoding="utf-8") as f:
+            return f.read()
     last = None
     for url in URLS:
         try:
