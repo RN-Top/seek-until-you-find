@@ -10,8 +10,9 @@ DICT = "https://coptic-dictionary.org/"
 
 CREDIT = (
     "Translations by Mark M. Mattison, "
-    "committed to the public domain "
-    "(gospels.net)."
+    "public domain (gospels.net). "
+    "Pistis Sophia tr. George Horner, "
+    "1924, public domain (Project Gutenberg)."
 )
 
 
@@ -55,6 +56,6 @@ def deeper_note(passages):
         "_A built-in word-by-word view is "
         "not ready yet. No checked, openly "
         "licensed word data was found for "
-        "Philip, Truth or James._",
+        "the other texts yet._",
     ]
     return "\n".join(lines)
