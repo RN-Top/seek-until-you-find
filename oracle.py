@@ -4,6 +4,7 @@ import re
 import anthropic
 
 MODEL = "claude-sonnet-5-5"
+MAX_TOKENS = 8000
 
 SYSTEM = """You write a reflective reading.
 Use ONLY the numbered passages you are given.
@@ -21,7 +22,9 @@ Rules:
    Speak as a reader of old texts, not a seer.
 7. If the passages do not speak to the
    question, say so plainly.
-8. Keep it under 350 words."""
+8. Take the space the reading needs. Go
+   deep, and always finish your last
+   thought. Never stop mid-sentence."""
 
 
 def build_prompt(question, seeking, passages):
@@ -41,7 +44,7 @@ def reading(key, question, seeking, passages,
     client = anthropic.Anthropic(api_key=key)
     msg = client.messages.create(
         model=model,
-        max_tokens=1200,
+        max_tokens=MAX_TOKENS,
         system=SYSTEM,
         messages=[{
             "role": "user",
@@ -51,7 +54,12 @@ def reading(key, question, seeking, passages,
     )
     parts = [b.text for b in msg.content
              if b.type == "text"]
-    return "\n".join(parts).strip()
+    text = "\n".join(parts).strip()
+    if msg.stop_reason == "max_tokens":
+        text += ("\n\n_(The reading hit the "
+                 "length limit and was cut "
+                 "short.)_")
+    return text
 
 
 QUOTES = "\"'“”‘’«»"
