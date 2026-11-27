@@ -1,70 +1,100 @@
-"""Pistis Sophia, tr. G. R. S. Mead (1921).
+"""Pistis Sophia, tr. George Horner (1924).
 
-Public domain. Copy from sacred-texts.com.
+Literal translation from the Coptic, public
+domain. Plain text from Project Gutenberg
+(eBook #76266). File kept as mead.py so
+texts.py does not need to change.
 """
 import re
-from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import urljoin
 
 import requests
 
-from common import UA, blocks, clean, soup_of
+from common import UA, clean
 
-INDEX = "https://sacred-texts.com/chr/ps/index.htm"
 NAME = "Pistis Sophia"
-CHAP = re.compile(r"^Chapter\s+(\d+)$")
-BAR = re.compile(r"\|\s*\d+\s*\.?")
-SKIP = ("sacred-texts", "Next:", "Previous:")
+INDEX = "https://www.gutenberg.org/ebooks/76266"
+URLS = [
+    "https://www.gutenberg.org/cache/epub/"
+    "76266/pg76266.txt",
+    "https://www.gutenberg.org/ebooks/"
+    "76266.txt.utf-8",
+]
+MARK = re.compile(r"\[(\d{1,3})\s*\^?\s*([ab])\]")
+DOC = re.compile(
+    r"THE (FIRST|SECOND|THIRD|FOURTH|FIFTH)"
+    r" DOCUMENT")
+ENDS = ("INDEX OF PSALMS", "GENERAL INDEX",
+        "*** END OF THE PROJECT")
 
 
-def get(url):
-    r = requests.get(url, headers=UA, timeout=30)
-    r.raise_for_status()
-    return r.text
+def get_text():
+    last = None
+    for url in URLS:
+        try:
+            r = requests.get(url, headers=UA,
+                             timeout=60)
+            r.raise_for_status()
+            r.encoding = "utf-8"
+            return r.text
+        except Exception as e:
+            last = e
+    raise last
 
 
-def chapter_links(html):
-    seen = {}
-    for a in soup_of(html).find_all("a", href=True):
-        m = CHAP.match(clean(a.get_text(" ")))
-        if m:
-            n = int(m.group(1))
-            url = urljoin(INDEX, a["href"])
-            seen.setdefault(n, url)
-    return sorted(seen.items())
+def body(text):
+    """Cut out just Horner's translation."""
+    first = None
+    for m in MARK.finditer(text):
+        if m.group(1) == "1":
+            first = m
+            break
+    if first is None:
+        return ""
+    start = text.rfind("THE FIRST DOCUMENT",
+                       0, first.start())
+    if start < 0:
+        start = first.start()
+    end = len(text)
+    for e in ENDS:
+        i = text.find(e, start)
+        if 0 <= i < end:
+            end = i
+    return text[start:end]
 
 
-def parse_chapter(html, n):
+def make(chunk, page, doc):
+    t = clean(DOC.sub(" ", chunk))
+    if len(t) < 20:
+        return None
+    return {
+        "text": t,
+        "ref": f"{NAME}, MS page {page}",
+        "title": doc,
+        "source": NAME,
+        "saying": None,
+    }
+
+
+def parse(text):
+    """One passage per manuscript page."""
     out = []
-    head = re.compile(rf"^{n}\s*\.")
-    for _, t in blocks(html):
-        t = clean(BAR.sub(" ", t))
-        if len(t) < 40:
-            continue
-        if any(s in t for s in SKIP):
-            continue
-        if head.match(t) and len(t) < 200:
-            continue
-        out.append({
-            "text": t,
-            "ref": f"{NAME}, Chapter {n}",
-            "title": "",
-            "source": NAME,
-            "saying": None,
-        })
+    page, doc, pos = "1a", "The First Document", 0
+    part = body(text)
+    for m in MARK.finditer(part):
+        chunk = part[pos:m.start()]
+        d = DOC.search(chunk)
+        p = make(chunk, page, doc)
+        if p:
+            out.append(p)
+        if d:
+            doc = d.group(0).title()
+        page = m.group(1) + m.group(2)
+        pos = m.end()
+    p = make(part[pos:], page, doc)
+    if p:
+        out.append(p)
     return out
 
 
-def one(item):
-    n, url = item
-    try:
-        return parse_chapter(get(url), n)
-    except Exception:
-        return []
-
-
 def load():
-    links = chapter_links(get(INDEX))
-    with ThreadPoolExecutor(max_workers=4) as ex:
-        parts = list(ex.map(one, links))
-    return [p for part in parts for p in part]
+    return parse(get_text())
