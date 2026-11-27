@@ -37,10 +37,13 @@ Source: <https://www.gospels.net>
 | Gospel of Mary | BG 8502,1 | Codex page |
 | Gospel of Judas | Codex Tchacos 3 | Codex page |
 
-**Pistis Sophia** (Askew Codex), tr. G. R. S.
-Mead, 1921. Public domain in the US.
-Source: <https://sacred-texts.com/chr/ps/>.
-References give the chapter number.
+**Pistis Sophia** (Askew Codex), tr. George
+Horner, 1924, a literal translation from the
+Coptic. Public domain in the US.
+Source: Project Gutenberg eBook #76266,
+<https://www.gutenberg.org/ebooks/76266>.
+References give the manuscript page, like
+"MS page 55a".
 
 Mary, Judas and Pistis Sophia are not from
 Nag Hammadi. They are related Gnostic texts.
@@ -56,7 +59,7 @@ Coptic links point to Coptic Scriptorium
 - `oracle.py` – the API call and quote check
 - `helpers.py` – save file and Go deeper
 - `common.py` – shared page-reading tools
-- `mead.py` – loads Pistis Sophia
+- `mead.py` – loads Pistis Sophia (Horner)
 
 ## Setup
 
@@ -72,7 +75,7 @@ The key is never stored in the code.
 ## Library snapshot (optional)
 
 The app reads the texts from gospels.net and
-sacred-texts.com and keeps them for a week.
+Project Gutenberg and keeps them for a week.
 To freeze a copy, tap
 **Download library (JSON)** in the sidebar and
 upload it to the repo as `data/library.json`.
